@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
 const SYSTEM_PROMPT = `You are an expert at writing conventional commit messages.
 Given a git diff, produce exactly ONE commit message in this format:
 
@@ -26,6 +24,8 @@ export async function POST(req: NextRequest) {
   if (diff.length > 30000) {
     return NextResponse.json({ error: "Diff too large (max 30 000 chars)." }, { status: 413 });
   }
+
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
   const completion = await openai.chat.completions.create({
     model: "gpt-4o",
