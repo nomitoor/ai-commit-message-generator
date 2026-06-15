@@ -27,16 +27,21 @@ export async function POST(req: NextRequest) {
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-  const completion = await openai.chat.completions.create({
-    model: "gpt-4o",
-    temperature: 0.3,
-    max_tokens: 300,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: `Here is the git diff:\n\n${diff}` },
-    ],
-  });
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o",
+      temperature: 0.3,
+      max_tokens: 300,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: `Here is the git diff:\n\n${diff}` },
+      ],
+    });
 
-  const message = completion.choices[0]?.message?.content?.trim() ?? "";
-  return NextResponse.json({ message });
+    const message = completion.choices[0]?.message?.content?.trim() ?? "";
+    return NextResponse.json({ message });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "OpenAI request failed.";
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
 }
